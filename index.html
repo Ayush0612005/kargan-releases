@@ -234,12 +234,26 @@
         gap: 12px;
         flex-wrap: wrap;
       }
-      #sha {
-        font-family: ui-monospace, Consolas, monospace;
+      .verify {
+        margin-top: 24px;
+        padding: 16px 18px;
+        border: 1px solid var(--line2);
+        border-radius: 12px;
+        display: grid;
+        gap: 8px;
+      }
+      .verify .k {
+        display: flex;
+        justify-content: space-between;
+        color: var(--ink3);
+        font-size: 13px;
+      }
+      .verify code {
+        font-family: ui-monospace, 'JetBrains Mono', Consolas, monospace;
         font-size: 12px;
-        white-space: pre-line;
+        color: var(--ink2);
+        overflow-wrap: anywhere;
         line-height: 1.6;
-        margin-top: 4px;
       }
       .meta {
         margin-top: 16px;
@@ -870,9 +884,7 @@
 
     <div class="hero">
       <div class="copy">
-        <a class="chip" href="https://github.com/Ayush0612005/kargan-releases/releases"
-          ><b>New</b>Try it: open a finished app in one click</a
-        >
+        <a class="chip" href="https://github.com/Ayush0612005/kargan-releases/releases"><b>New</b>Try it: open a finished app in one click</a>
         <h1>Coding agents you can trust <span>with your code</span></h1>
         <p class="lede">
           Kargan gives jobs to Claude Code, Codex or GitHub Copilot on your Windows PC. One agent
@@ -882,8 +894,7 @@
           <a class="btn go dl" href="https://github.com/Ayush0612005/kargan-releases/releases/latest"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M3 5.5 10.5 4.5v7H3zm8.5-1.1L21 3v8.5h-9.5zM3 12.5h7.5v7L3 18.5zm8.5 0H21V21l-9.5-1.3z"/></svg>Download for Windows</a>
           <a class="btn ghost" href="#proof">See how it works</a>
         </div>
-        <p class="meta" id="ver">Free · Beta · For Windows 10 and 11 · Needs Git</p>
-        <p class="meta mono" id="sha" hidden></p>
+        <p class="meta" id="ver">Free for Windows 10 and 11</p>
         <div class="works">
           <span>Works with</span>
           <span class="a"><svg class="l" viewBox="0 0 24 24" aria-hidden="true"><path clip-rule="evenodd" d="M20.998 10.949H24v3.102h-3v3.028h-1.487V20H18v-2.921h-1.487V20H15v-2.921H9V20H7.488v-2.921H6V20H4.487v-2.921H3V14.05H0V10.95h3V5h17.998v5.949zM6 10.949h1.488V8.102H6v2.847zm10.51 0H18V8.102h-1.49v2.847z" fill="#D97757" fill-rule="evenodd"></path></svg>Claude Code</span>
@@ -1101,8 +1112,9 @@
             </li>
             <li>
               <span
-                ><b>Have Git installed</b> from <a href="https://git-scm.com/download/win">git-scm.com</a>.
-                Kargan keeps every change in Git and stops without it</span
+                ><b>Have Git installed</b> from
+                <a href="https://git-scm.com/download/win">git-scm.com</a>. Kargan keeps every
+                change in Git and stops without it</span
               >
             </li>
             <li>
@@ -1115,6 +1127,11 @@
               <span><b>Pick the folders</b> Kargan may work in, and give it your first job</span>
             </li>
           </ol>
+          <div class="verify" id="verify" hidden>
+            <div class="k"><span>Check your download</span><span id="vfile"></span></div>
+            <code id="vsha"></code>
+            <code>Get-FileHash .\<span id="vname">Kargan-Setup.exe</span></code>
+          </div>
         </div>
         <div class="faq">
           <h3>Is it free?</h3>
@@ -1218,13 +1235,15 @@
             month: 'short',
             year: 'numeric',
           });
+          const v = rel.tag_name.replace(/^v/, '');
           document.getElementById('ver').textContent =
-            `Free · Beta · Version ${rel.tag_name.replace(/^v/, '')} · ${day} · ${mb} MB · Needs Git`;
-          // The checksum, to compare with Get-FileHash in PowerShell.
+            `Free for Windows 10 and 11 · Version ${v} · ${mb} MB`;
+          // The checksum sits with the install steps, to compare with Get-FileHash.
           if (/^sha256:/.test(exe.digest ?? '')) {
-            const sha = document.getElementById('sha');
-            sha.textContent = `SHA-256 ${exe.digest.slice(7)}\nCheck it in PowerShell: Get-FileHash .\\${exe.name}`;
-            sha.hidden = false;
+            document.getElementById('vsha').textContent = `SHA-256  ${exe.digest.slice(7)}`;
+            document.getElementById('vname').textContent = exe.name;
+            document.getElementById('vfile').textContent = `${v} · ${day}`;
+            document.getElementById('verify').hidden = false;
           }
         })
         .catch(() => {});
