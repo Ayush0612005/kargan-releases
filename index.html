@@ -1,0 +1,373 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Kargan: your coding agents, with proof before anything lands</title>
+    <meta
+      name="description"
+      content="Kargan is a Windows app that gives jobs to Claude Code, Codex or Copilot, checks their work and asks you before anything lands."
+    />
+    <link rel="icon" href="kargan.svg" />
+    <style>
+      @font-face {
+        font-family: 'Hanken Grotesk';
+        src: url('hanken-grotesk-latin-wght-normal.woff2') format('woff2');
+        font-weight: 100 900;
+        font-display: swap;
+      }
+      :root {
+        --bg: #04191d;
+        --panel: #08262b;
+        --line: rgba(231, 246, 239, 0.09);
+        --ink: #e7f6ef;
+        --ink2: #aacbc3;
+        --ink3: #8ab0a8;
+        --sea: #5fd9ba;
+        --lime: #c9f03f;
+        --limeink: #16300a;
+        color-scheme: dark;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      html,
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--ink);
+        font:
+          400 16px/1.55 'Hanken Grotesk',
+          system-ui,
+          sans-serif;
+      }
+      a {
+        color: var(--sea);
+      }
+      .wrap {
+        max-width: 1200px;
+        margin: 0 auto;
+        padding: 0 32px;
+      }
+      header.top {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        height: 72px;
+      }
+      .brand {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        font-weight: 600;
+        font-size: 18px;
+        color: var(--ink);
+        text-decoration: none;
+      }
+      .brand img {
+        width: 28px;
+        height: 28px;
+      }
+      .top nav {
+        display: flex;
+        gap: 24px;
+        font-size: 15px;
+      }
+      .top nav a {
+        color: var(--ink2);
+        text-decoration: none;
+      }
+      .top nav a:hover {
+        color: var(--ink);
+      }
+      .hero {
+        padding: 72px 0 48px;
+        max-width: 720px;
+      }
+      h1 {
+        font-size: 52px;
+        line-height: 1.08;
+        font-weight: 600;
+        letter-spacing: -0.02em;
+        margin: 0 0 20px;
+      }
+      .lede {
+        font-size: 19px;
+        color: var(--ink2);
+        margin: 0 0 32px;
+        max-width: 600px;
+      }
+      .cta {
+        display: flex;
+        align-items: center;
+        gap: 20px;
+        flex-wrap: wrap;
+      }
+      .btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 10px;
+        height: 52px;
+        padding: 0 24px;
+        border-radius: 12px;
+        background: var(--lime);
+        color: var(--limeink);
+        font-weight: 600;
+        font-size: 17px;
+        text-decoration: none;
+        transition:
+          background-color 0.15s ease,
+          transform 0.1s ease;
+      }
+      .btn:hover {
+        background: #d6f566;
+      }
+      .btn:active {
+        transform: scale(0.98);
+      }
+      .btn:focus-visible {
+        outline: 2px solid var(--sea);
+        outline-offset: 3px;
+      }
+      .meta {
+        color: var(--ink3);
+        font-size: 14px;
+      }
+      .shot {
+        margin: 24px 0 96px;
+        border-radius: 16px;
+        border: 1px solid var(--line);
+        overflow: hidden;
+        box-shadow: 0 30px 80px -30px rgba(0, 0, 0, 0.8);
+      }
+      .shot img {
+        display: block;
+        width: 100%;
+        height: auto;
+      }
+      .grid {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 24px;
+        margin-bottom: 96px;
+      }
+      .grid section {
+        background: var(--panel);
+        border: 1px solid var(--line);
+        border-radius: 16px;
+        padding: 24px;
+      }
+      h2 {
+        font-size: 20px;
+        font-weight: 600;
+        margin: 0 0 8px;
+      }
+      .grid p,
+      .steps p {
+        margin: 0;
+        color: var(--ink2);
+      }
+      .split {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 48px;
+        margin-bottom: 96px;
+      }
+      h3 {
+        font-size: 28px;
+        font-weight: 600;
+        margin: 0 0 16px;
+        letter-spacing: -0.01em;
+      }
+      ul.plain {
+        list-style: none;
+        padding: 0;
+        margin: 0;
+      }
+      ul.plain li {
+        padding: 12px 0;
+        border-top: 1px solid var(--line);
+        color: var(--ink2);
+      }
+      ul.plain li b {
+        color: var(--ink);
+        font-weight: 500;
+      }
+      ol.steps {
+        counter-reset: s;
+        list-style: none;
+        padding: 0;
+        margin: 0;
+      }
+      ol.steps li {
+        counter-increment: s;
+        display: grid;
+        grid-template-columns: 32px 1fr;
+        gap: 12px;
+        padding: 12px 0;
+        border-top: 1px solid var(--line);
+      }
+      ol.steps li::before {
+        content: counter(s);
+        font-family: ui-monospace, 'JetBrains Mono', monospace;
+        color: var(--sea);
+      }
+      kbd {
+        font: 500 13px ui-monospace, 'JetBrains Mono', monospace;
+        padding: 2px 6px;
+        border-radius: 6px;
+        border: 1px solid var(--line);
+        background: var(--panel);
+        color: var(--ink);
+      }
+      footer {
+        border-top: 1px solid var(--line);
+        padding: 32px 0 48px;
+        display: flex;
+        justify-content: space-between;
+        gap: 16px;
+        flex-wrap: wrap;
+        color: var(--ink3);
+        font-size: 14px;
+      }
+      footer nav {
+        display: flex;
+        gap: 20px;
+      }
+      @media (max-width: 860px) {
+        h1 {
+          font-size: 36px;
+        }
+        .grid,
+        .split {
+          grid-template-columns: 1fr;
+        }
+        .top nav {
+          display: none;
+        }
+        .hero {
+          padding-top: 40px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="wrap">
+      <header class="top">
+        <a class="brand" href="./"><img src="kargan.svg" alt="" />Kargan</a>
+        <nav>
+          <a href="#how">How it works</a>
+          <a href="#install">Install</a>
+          <a href="https://github.com/Ayush0612005/kargan-releases/releases">Releases</a>
+        </nav>
+      </header>
+
+      <section class="hero">
+        <h1>Your coding agents, with proof before anything lands</h1>
+        <p class="lede">
+          Kargan gives jobs to Claude Code, Codex or GitHub Copilot on your Windows PC. One agent
+          writes, another reviews, and you see the diff, the tests and a preview before you
+          approve.
+        </p>
+        <div class="cta">
+          <a
+            class="btn"
+            id="dl"
+            href="https://github.com/Ayush0612005/kargan-releases/releases/latest"
+            ><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M6 11l6 6 6-6M5 21h14" /></svg
+            >Download for Windows</a
+          >
+          <span class="meta" id="ver">Windows 10 and 11, 64-bit</span>
+        </div>
+      </section>
+
+      <div class="shot">
+        <img
+          src="kargan-build.png"
+          width="1802"
+          height="974"
+          alt="Kargan's Build page: a list of jobs that need a review, and a box to describe the next task"
+        />
+      </div>
+
+      <div class="grid" id="how">
+        <section>
+          <h2>Build</h2>
+          <p>
+            Describe a change. The agent plans it, writes it in a separate copy of your project
+            and runs the checks. Nothing reaches your code until you approve.
+          </p>
+        </section>
+        <section>
+          <h2>Liftoff</h2>
+          <p>
+            Turn one idea into a product, a short video, a hackathon entry or a cited research
+            report, step by step, with every result in one place.
+          </p>
+        </section>
+        <section>
+          <h2>Plugins</h2>
+          <p>
+            GitHub, Vercel, Netlify, Supabase, Neon, Notion, Render, Higgsfield and ElevenLabs.
+            Every change they would make is held for your OK, and nothing is published for you.
+          </p>
+        </section>
+      </div>
+
+      <div class="split">
+        <div>
+          <h3>Made to be safe with your code</h3>
+          <ul class="plain">
+            <li><b>Folders you allow.</b> Agents work only in the folders you add</li>
+            <li><b>Risky commands blocked.</b> Downloads, admin rights and pushes are stopped</li>
+            <li><b>Secrets caught.</b> Every change is scanned for keys before you see it</li>
+            <li><b>One plan is enough.</b> With a single agent, a fresh session of it reviews</li>
+            <li><b>On your PC.</b> No account, no ads, no tracking</li>
+          </ul>
+        </div>
+        <div id="install">
+          <h3>Install</h3>
+          <ol class="steps">
+            <li><p>Download the installer and open it. Kargan installs for you alone, no admin needed</p></li>
+            <li>
+              <p>
+                Windows may show “Windows protected your PC”, because the installer is new and not
+                signed yet. Choose <kbd>More info</kbd>, then <kbd>Run anyway</kbd>
+              </p>
+            </li>
+            <li>
+              <p>
+                Have Claude Code, Codex or Copilot CLI on your PC with your own plan. Kargan shows
+                how to install a missing one
+              </p>
+            </li>
+            <li><p>Kargan updates itself. Your data stays when you update or uninstall</p></li>
+          </ol>
+        </div>
+      </div>
+
+      <footer>
+        <span>© 2026 Kargan</span>
+        <nav>
+          <a href="https://github.com/Ayush0612005/kargan-releases/blob/main/PRIVACY.md">Privacy</a>
+          <a href="https://github.com/Ayush0612005/kargan-releases/blob/main/TERMS.md">Terms</a>
+          <a href="https://github.com/Ayush0612005/kargan-releases/releases">All releases</a>
+        </nav>
+      </footer>
+    </div>
+    <script>
+      // The newest installer, straight from the releases list; the link above works without it.
+      fetch('https://api.github.com/repos/Ayush0612005/kargan-releases/releases/latest')
+        .then((r) => (r.ok ? r.json() : Promise.reject()))
+        .then((rel) => {
+          const exe = rel.assets.find((a) => /\.exe$/.test(a.name));
+          if (!exe) return;
+          document.getElementById('dl').href = exe.browser_download_url;
+          const mb = Math.round(exe.size / 1048576);
+          document.getElementById('ver').textContent =
+            `Version ${rel.tag_name.replace(/^v/, '')}, ${mb} MB. Windows 10 and 11, 64-bit`;
+        })
+        .catch(() => {});
+    </script>
+  </body>
+</html>

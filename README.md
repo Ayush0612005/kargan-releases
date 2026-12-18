@@ -1,6 +1,8 @@
 # Kargan releases
 
-Installers for Kargan, the Windows app that gives coding jobs to Claude Code or Codex and shows you the proof before anything changes.
+Installers for Kargan, the Windows app that gives coding jobs to Claude Code, Codex or GitHub Copilot and shows you the proof before anything changes.
+
+Website: https://ayush0612005.github.io/kargan-releases/
 
 Download the newest `Kargan-Setup-<version>.exe` from [Releases](../../releases/latest). Kargan installs for your Windows user only and keeps your data when you uninstall it.
 
