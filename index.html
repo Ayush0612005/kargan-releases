@@ -1,13 +1,20 @@
+<!-- Made by scripts/site.mjs from site/page.html; edit that file. -->
 <!doctype html>
 <html lang="en">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
-    <title>Kargan: your coding agents, with proof before anything lands</title>
+    <title>Kargan: coding agents you can trust with your code</title>
     <meta
       name="description"
-      content="Kargan is a Windows app that gives jobs to Claude Code, Codex or Copilot, checks their work and asks you before anything lands."
+      content="Kargan is a Windows app that gives jobs to Claude Code, Codex or GitHub Copilot. One writes, another reviews, and nothing lands until you approve the proof."
     />
+    <meta property="og:title" content="Kargan: coding agents you can trust with your code" />
+    <meta
+      property="og:description"
+      content="One agent writes, another reviews, and nothing lands until you approve the proof."
+    />
+    <meta property="og:image" content="shots/proof.png" />
     <link rel="icon" href="kargan.svg" />
     <style>
       @font-face {
@@ -17,21 +24,27 @@
         font-display: swap;
       }
       :root {
+        --night: #031216;
         --bg: #04191d;
         --panel: #08262b;
-        --line: rgba(231, 246, 239, 0.09);
+        --panel2: #0b2f35;
+        --line: rgba(231, 246, 239, 0.08);
+        --line2: rgba(231, 246, 239, 0.14);
         --ink: #e7f6ef;
         --ink2: #aacbc3;
-        --ink3: #8ab0a8;
+        --ink3: #7fa39b;
         --sea: #5fd9ba;
         --lime: #c9f03f;
         --limeink: #16300a;
+        --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
         color-scheme: dark;
       }
       * {
         box-sizing: border-box;
       }
-      html,
+      html {
+        scroll-behavior: smooth;
+      }
       body {
         margin: 0;
         background: var(--bg);
@@ -40,20 +53,41 @@
           400 16px/1.55 'Hanken Grotesk',
           system-ui,
           sans-serif;
+        -webkit-font-smoothing: antialiased;
       }
       a {
-        color: var(--sea);
+        color: inherit;
+      }
+      img {
+        max-width: 100%;
       }
       .wrap {
         max-width: 1200px;
         margin: 0 auto;
         padding: 0 32px;
       }
-      header.top {
+      .mono {
+        font-family: ui-monospace, 'JetBrains Mono', Consolas, monospace;
+      }
+
+      /* ---------------------------------------------------------------- nav */
+      .nav {
+        position: sticky;
+        top: 0;
+        z-index: 10;
+        background: rgba(3, 18, 22, 0.86);
+        backdrop-filter: blur(12px);
+        border-bottom: 1px solid transparent;
+        transition: border-color 0.2s var(--ease);
+      }
+      .nav.scrolled {
+        border-bottom-color: var(--line);
+      }
+      .nav .wrap {
         display: flex;
         align-items: center;
-        justify-content: space-between;
-        height: 72px;
+        height: 64px;
+        gap: 32px;
       }
       .brand {
         display: flex;
@@ -61,311 +95,1083 @@
         gap: 10px;
         font-weight: 600;
         font-size: 18px;
-        color: var(--ink);
         text-decoration: none;
       }
       .brand img {
         width: 28px;
         height: 28px;
       }
-      .top nav {
+      .nav nav {
         display: flex;
-        gap: 24px;
+        gap: 28px;
         font-size: 15px;
+        margin-right: auto;
       }
-      .top nav a {
+      .nav nav a {
         color: var(--ink2);
         text-decoration: none;
+        transition: color 0.15s var(--ease);
       }
-      .top nav a:hover {
+      .nav nav a:hover {
         color: var(--ink);
       }
-      .hero {
-        padding: 72px 0 48px;
-        max-width: 720px;
-      }
-      h1 {
-        font-size: 52px;
-        line-height: 1.08;
-        font-weight: 600;
-        letter-spacing: -0.02em;
-        margin: 0 0 20px;
-      }
-      .lede {
-        font-size: 19px;
-        color: var(--ink2);
-        margin: 0 0 32px;
-        max-width: 600px;
-      }
-      .cta {
-        display: flex;
-        align-items: center;
-        gap: 20px;
-        flex-wrap: wrap;
-      }
+
+      /* ---------------------------------------------------------------- buttons */
       .btn {
         display: inline-flex;
         align-items: center;
         gap: 10px;
-        height: 52px;
-        padding: 0 24px;
+        height: 48px;
+        padding: 0 22px;
         border-radius: 12px;
-        background: var(--lime);
-        color: var(--limeink);
         font-weight: 600;
-        font-size: 17px;
+        font-size: 16px;
         text-decoration: none;
+        border: 1px solid transparent;
         transition:
-          background-color 0.15s ease,
-          transform 0.1s ease;
-      }
-      .btn:hover {
-        background: #d6f566;
+          background-color 0.15s var(--ease),
+          border-color 0.15s var(--ease),
+          transform 0.1s var(--ease);
       }
       .btn:active {
         transform: scale(0.98);
       }
-      .btn:focus-visible {
+      .btn:focus-visible,
+      .tab:focus-visible {
         outline: 2px solid var(--sea);
         outline-offset: 3px;
       }
+      .btn.go {
+        background: var(--lime);
+        color: var(--limeink);
+      }
+      .btn.go:hover {
+        background: #d8f76a;
+      }
+      .btn.ghost {
+        border-color: var(--line2);
+        color: var(--ink);
+      }
+      .btn.ghost:hover {
+        background: rgba(231, 246, 239, 0.05);
+      }
+      .btn.sm {
+        height: 38px;
+        padding: 0 16px;
+        font-size: 14px;
+        border-radius: 10px;
+      }
+      .btn svg {
+        width: 18px;
+        height: 18px;
+        flex: none;
+      }
+
+      /* ---------------------------------------------------------------- hero */
+      .hero {
+        position: relative;
+        overflow: hidden;
+        background: linear-gradient(180deg, var(--night) 0%, #062a2f 58%, #0c4a4c 76%);
+        padding: 64px 0 0;
+      }
+      .hero .copy {
+        position: relative;
+        z-index: 2;
+        text-align: center;
+        max-width: 860px;
+        margin: 0 auto;
+        padding: 0 32px;
+      }
+      .chip {
+        display: inline-flex;
+        align-items: center;
+        gap: 10px;
+        padding: 6px 14px 6px 6px;
+        border-radius: 999px;
+        border: 1px solid var(--line2);
+        background: rgba(8, 38, 43, 0.7);
+        font-size: 14px;
+        color: var(--ink2);
+        text-decoration: none;
+        margin-bottom: 28px;
+        transition: border-color 0.15s var(--ease);
+      }
+      .chip:hover {
+        border-color: rgba(95, 217, 186, 0.5);
+      }
+      .chip b {
+        background: rgba(95, 217, 186, 0.14);
+        color: var(--sea);
+        font-weight: 500;
+        padding: 2px 10px;
+        border-radius: 999px;
+      }
+      h1 {
+        font-size: clamp(40px, 6.4vw, 76px);
+        line-height: 1.02;
+        font-weight: 600;
+        letter-spacing: -0.035em;
+        margin: 0 0 24px;
+      }
+      h1 span {
+        color: var(--sea);
+      }
+      .lede {
+        font-size: 19px;
+        color: var(--ink2);
+        max-width: 620px;
+        margin: 0 auto 32px;
+      }
+      .cta {
+        display: flex;
+        justify-content: center;
+        gap: 12px;
+        flex-wrap: wrap;
+      }
       .meta {
+        margin-top: 16px;
         color: var(--ink3);
         font-size: 14px;
       }
-      .shot {
-        margin: 24px 0 96px;
-        border-radius: 16px;
-        border: 1px solid var(--line);
-        overflow: hidden;
-        box-shadow: 0 30px 80px -30px rgba(0, 0, 0, 0.8);
+      .works {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        gap: 28px;
+        margin-top: 32px;
+        color: var(--ink3);
+        font-size: 14px;
+        flex-wrap: wrap;
       }
-      .shot img {
-        display: block;
-        width: 100%;
-        height: auto;
+      .works span.a {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        color: var(--ink2);
+        font-weight: 500;
       }
-      .grid {
+      .works .l {
+        width: 20px;
+        height: 20px;
+      }
+      .works span.a:nth-child(3) .l,
+      .works span.a:nth-child(4) .l {
+        color: var(--ink);
+      }
+
+      /* The horizon: Kargan's lime sun setting into a moving sea. */
+      .scene {
+        position: relative;
+        height: 250px;
+        margin-top: 8px;
+        pointer-events: none;
+      }
+      .sun {
+        position: absolute;
+        left: 50%;
+        bottom: 10px;
+        width: 220px;
+        height: 220px;
+        margin-left: -110px;
+        border-radius: 50%;
+        background: radial-gradient(circle at 50% 45%, #e9ff9c 0%, var(--lime) 46%, #9bd12a 100%);
+        box-shadow: 0 0 120px 30px rgba(201, 240, 63, 0.16);
+      }
+      .sea {
+        position: absolute;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        height: 150px;
+      }
+      .sea svg {
+        position: absolute;
+        left: 0;
+        width: 200%;
+        height: 100%;
+        animation: drift 48s linear infinite;
+      }
+      .sea svg:nth-child(2) {
+        animation-duration: 70s;
+        animation-direction: reverse;
+        top: 34px;
+      }
+      .sea svg:nth-child(3) {
+        animation-duration: 90s;
+        top: 70px;
+      }
+      @keyframes drift {
+        to {
+          transform: translateX(-50%);
+        }
+      }
+      .glint {
+        z-index: 1;
+        position: absolute;
+        left: 50%;
+        bottom: 60px;
+        transform: translateX(-50%);
         display: grid;
-        grid-template-columns: repeat(3, 1fr);
-        gap: 24px;
-        margin-bottom: 96px;
+        gap: 9px;
+        justify-items: center;
       }
-      .grid section {
-        background: var(--panel);
-        border: 1px solid var(--line);
-        border-radius: 16px;
-        padding: 24px;
+      .glint i {
+        display: block;
+        height: 4px;
+        border-radius: 4px;
+        background: rgba(201, 240, 63, 0.55);
+      }
+
+      /* ---------------------------------------------------------------- product window */
+      .show {
+        position: relative;
+        z-index: 3;
+        margin-top: -96px;
+      }
+      .tabs {
+        display: flex;
+        justify-content: center;
+        gap: 4px;
+        margin: 0 auto 16px;
+        padding: 4px;
+        width: max-content;
+        border-radius: 12px;
+        background: rgba(3, 18, 22, 0.72);
+        border: 1px solid var(--line2);
+        backdrop-filter: blur(8px);
+      }
+      .tab {
+        border: 0;
+        background: none;
+        color: var(--ink2);
+        font:
+          500 15px 'Hanken Grotesk',
+          system-ui,
+          sans-serif;
+        padding: 8px 18px;
+        border-radius: 9px;
+        cursor: pointer;
+        transition:
+          background-color 0.15s var(--ease),
+          color 0.15s var(--ease);
+      }
+      .tab:hover {
+        color: var(--ink);
+      }
+      .tab[aria-selected='true'] {
+        background: var(--panel2);
+        color: var(--ink);
+      }
+      .window {
+        border-radius: 14px;
+        overflow: hidden;
+        border: 1px solid var(--line2);
+        background: var(--night);
+        box-shadow:
+          0 50px 100px -40px rgba(0, 0, 0, 0.9),
+          0 0 0 1px rgba(0, 0, 0, 0.4);
+      }
+      .titlebar {
+        display: flex;
+        align-items: center;
+        height: 38px;
+        padding-left: 14px;
+        background: #021014;
+        border-bottom: 1px solid var(--line);
+        font-size: 13px;
+        color: var(--ink3);
+        gap: 8px;
+      }
+      .titlebar img {
+        width: 16px;
+        height: 16px;
+      }
+      .titlebar .ctl {
+        margin-left: auto;
+        display: flex;
+      }
+      .titlebar .ctl i {
+        width: 46px;
+        height: 38px;
+        display: grid;
+        place-items: center;
+        font-style: normal;
+        color: var(--ink3);
+      }
+      .frames {
+        position: relative;
+        aspect-ratio: 1802 / 974;
+      }
+      .frames img {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        object-position: top left;
+        opacity: 0;
+        transition: opacity 0.35s var(--ease);
+      }
+      .frames img.on {
+        opacity: 1;
+      }
+      .caption {
+        text-align: center;
+        color: var(--ink3);
+        font-size: 14px;
+        margin: 16px 0 0;
+        min-height: 22px;
+      }
+
+      /* ---------------------------------------------------------------- trust strip */
+      .trust {
+        display: flex;
+        justify-content: center;
+        gap: 12px 36px;
+        flex-wrap: wrap;
+        padding: 56px 0 24px;
+        color: var(--ink3);
+        font-size: 14px;
+      }
+      .trust span {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+      }
+      .trust span::before {
+        content: '';
+        width: 6px;
+        height: 6px;
+        border-radius: 50%;
+        background: var(--sea);
+      }
+
+      /* ---------------------------------------------------------------- sections */
+      section.band {
+        padding: 112px 0 0;
+        scroll-margin-top: 24px;
       }
       h2 {
-        font-size: 20px;
+        font-size: clamp(30px, 3.6vw, 44px);
+        line-height: 1.1;
         font-weight: 600;
-        margin: 0 0 8px;
+        letter-spacing: -0.025em;
+        margin: 0 0 20px;
+        max-width: 760px;
       }
-      .grid p,
-      .steps p {
-        margin: 0;
-        color: var(--ink2);
+      h2 span {
+        color: var(--ink3);
       }
       .split {
         display: grid;
         grid-template-columns: 1fr 1fr;
-        gap: 48px;
-        margin-bottom: 96px;
+        gap: 64px;
+        align-items: center;
       }
-      h3 {
-        font-size: 28px;
-        font-weight: 600;
-        margin: 0 0 16px;
-        letter-spacing: -0.01em;
+      .split p.t {
+        color: var(--ink2);
+        font-size: 18px;
+        margin: 0 0 28px;
+        max-width: 480px;
       }
-      ul.plain {
+      ul.ticks {
         list-style: none;
         padding: 0;
         margin: 0;
+        display: grid;
+        gap: 14px;
       }
-      ul.plain li {
-        padding: 12px 0;
-        border-top: 1px solid var(--line);
+      ul.ticks li {
+        display: grid;
+        grid-template-columns: 24px 1fr;
+        gap: 12px;
         color: var(--ink2);
       }
-      ul.plain li b {
+      ul.ticks li b {
         color: var(--ink);
         font-weight: 500;
       }
+      ul.ticks svg {
+        width: 20px;
+        height: 20px;
+        color: var(--sea);
+        margin-top: 2px;
+      }
+
+      /* The proof card, drawn from a real Kargan job. */
+      .proof {
+        background: var(--panel);
+        border: 1px solid var(--line2);
+        border-radius: 20px;
+        padding: 28px;
+        box-shadow: 0 40px 80px -50px rgba(0, 0, 0, 0.9);
+      }
+      .proof .head {
+        display: flex;
+        align-items: center;
+        gap: 16px;
+        padding-bottom: 20px;
+        border-bottom: 1px solid var(--line);
+      }
+      .ring {
+        width: 56px;
+        height: 56px;
+        flex: none;
+      }
+      .proof .head b {
+        display: block;
+        font-size: 18px;
+        font-weight: 600;
+      }
+      .proof .head small {
+        color: var(--ink3);
+        font-size: 14px;
+      }
+      .proof .row {
+        display: grid;
+        grid-template-columns: 22px 1fr auto;
+        gap: 12px;
+        align-items: center;
+        padding: 14px 0;
+        border-bottom: 1px solid var(--line);
+        font-size: 15px;
+      }
+      .proof .row:last-of-type {
+        border-bottom: 0;
+      }
+      .proof .row svg {
+        width: 18px;
+        height: 18px;
+        color: var(--sea);
+      }
+      .proof .row .v {
+        color: var(--ink3);
+        font-size: 14px;
+      }
+      .proof .row .l {
+        width: 18px;
+        height: 18px;
+      }
+      .proof .act {
+        display: flex;
+        gap: 10px;
+        margin-top: 20px;
+      }
+      .proof .act span {
+        flex: 1;
+        display: grid;
+        place-items: center;
+        height: 42px;
+        border-radius: 10px;
+        font-weight: 600;
+        font-size: 15px;
+      }
+      .proof .act .ok {
+        background: var(--lime);
+        color: var(--limeink);
+      }
+      .proof .act .no {
+        border: 1px solid var(--line2);
+        color: var(--ink2);
+        flex: 0 0 120px;
+      }
+      .proof .who {
+        margin-top: 16px;
+        font-size: 13px;
+        color: var(--ink3);
+      }
+
+      /* Liftoff paths */
+      .paths {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 16px;
+        margin-top: 48px;
+      }
+      .path {
+        background: var(--panel);
+        border: 1px solid var(--line);
+        border-radius: 16px;
+        padding: 24px;
+        transition: border-color 0.2s var(--ease);
+      }
+      .path:hover {
+        border-color: var(--line2);
+      }
+      .path svg {
+        width: 22px;
+        height: 22px;
+        color: var(--lime);
+        margin-bottom: 40px;
+      }
+      .path h3 {
+        margin: 0 0 6px;
+        font-size: 18px;
+        font-weight: 600;
+      }
+      .path p {
+        margin: 0;
+        color: var(--ink2);
+        font-size: 15px;
+      }
+      .wide-shot {
+        margin-top: 24px;
+        border-radius: 16px;
+        overflow: hidden;
+        border: 1px solid var(--line2);
+      }
+      .wide-shot img {
+        display: block;
+        width: 100%;
+        height: auto;
+      }
+
+      /* Plugins */
+      .plugs {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 12px;
+      }
+      .plug {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        height: 64px;
+        padding: 0 18px;
+        border-radius: 14px;
+        background: var(--panel);
+        border: 1px solid var(--line);
+        font-weight: 500;
+        color: var(--ink);
+      }
+      .plug .l {
+        width: 24px;
+        height: 24px;
+        flex: none;
+        object-fit: contain;
+      }
+      .plug svg.l {
+        color: var(--ink);
+      }
+
+      /* Install */
+      .install {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 64px;
+      }
       ol.steps {
-        counter-reset: s;
         list-style: none;
+        counter-reset: s;
         padding: 0;
         margin: 0;
       }
       ol.steps li {
         counter-increment: s;
         display: grid;
-        grid-template-columns: 32px 1fr;
+        grid-template-columns: 40px 1fr;
         gap: 12px;
-        padding: 12px 0;
+        padding: 18px 0;
         border-top: 1px solid var(--line);
+        color: var(--ink2);
       }
       ol.steps li::before {
-        content: counter(s);
-        font-family: ui-monospace, 'JetBrains Mono', monospace;
+        content: counter(s, decimal-leading-zero);
+        font-family: ui-monospace, 'JetBrains Mono', Consolas, monospace;
         color: var(--sea);
+        font-size: 14px;
+        padding-top: 2px;
+      }
+      ol.steps li b {
+        color: var(--ink);
+        font-weight: 500;
       }
       kbd {
-        font: 500 13px ui-monospace, 'JetBrains Mono', monospace;
-        padding: 2px 6px;
+        font:
+          500 13px ui-monospace,
+          'JetBrains Mono',
+          Consolas,
+          monospace;
+        padding: 2px 7px;
         border-radius: 6px;
-        border: 1px solid var(--line);
-        background: var(--panel);
+        border: 1px solid var(--line2);
+        border-bottom-width: 2px;
+        background: var(--panel2);
         color: var(--ink);
+      }
+      .faq h3 {
+        font-size: 17px;
+        font-weight: 600;
+        margin: 0 0 6px;
+      }
+      .faq p {
+        margin: 0 0 24px;
+        color: var(--ink2);
+      }
+
+      /* Final call */
+      .final {
+        position: relative;
+        overflow: hidden;
+        margin-top: 128px;
+        text-align: center;
+        padding: 96px 32px 120px;
+        background: linear-gradient(180deg, var(--bg) 0%, #062a2f 60%, #0c4a4c 100%);
+        border-top: 1px solid var(--line);
+      }
+      .final h2 {
+        margin: 0 auto 16px;
+      }
+      .final p {
+        color: var(--ink2);
+        margin: 0 0 32px;
+        font-size: 18px;
+      }
+      .final .sun {
+        width: 120px;
+        height: 120px;
+        margin-left: -60px;
+        bottom: -60px;
+        box-shadow: 0 0 80px 20px rgba(201, 240, 63, 0.14);
       }
       footer {
         border-top: 1px solid var(--line);
-        padding: 32px 0 48px;
+        background: var(--night);
+      }
+      footer .wrap {
         display: flex;
         justify-content: space-between;
+        align-items: center;
         gap: 16px;
         flex-wrap: wrap;
+        padding: 28px 32px 36px;
         color: var(--ink3);
         font-size: 14px;
       }
       footer nav {
         display: flex;
-        gap: 20px;
+        gap: 24px;
       }
-      @media (max-width: 860px) {
-        h1 {
-          font-size: 36px;
-        }
-        .grid,
-        .split {
-          grid-template-columns: 1fr;
-        }
-        .top nav {
+      footer a {
+        text-decoration: none;
+        color: var(--ink2);
+      }
+      footer a:hover {
+        color: var(--ink);
+      }
+
+      @media (max-width: 960px) {
+        .nav nav {
           display: none;
         }
+        .nav .wrap {
+          justify-content: space-between;
+        }
+        .split,
+        .install {
+          grid-template-columns: 1fr;
+          gap: 40px;
+        }
+        .paths {
+          grid-template-columns: 1fr 1fr;
+        }
+        .plugs {
+          grid-template-columns: 1fr 1fr;
+        }
+        .show {
+          margin-top: -110px;
+        }
+        .scene {
+          height: 240px;
+        }
+        .sun {
+          width: 180px;
+          height: 180px;
+          margin-left: -90px;
+          bottom: 100px;
+        }
+      }
+      @media (max-width: 560px) {
+        .wrap {
+          padding: 0 20px;
+        }
         .hero {
-          padding-top: 40px;
+          padding-top: 56px;
+        }
+        .lede {
+          font-size: 17px;
+        }
+        .paths,
+        .plugs {
+          grid-template-columns: 1fr;
+        }
+        .tab {
+          padding: 8px 12px;
+        }
+        .proof {
+          padding: 20px;
+        }
+        .works {
+          gap: 16px;
+        }
+        .scene {
+          margin-top: 32px;
+          height: 190px;
+        }
+        .sun {
+          width: 140px;
+          height: 140px;
+          margin-left: -70px;
+          bottom: 10px;
+        }
+        .show {
+          margin-top: -64px;
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        *,
+        *::before,
+        *::after {
+          animation: none !important;
+          transition: none !important;
+        }
+        html {
+          scroll-behavior: auto;
         }
       }
     </style>
   </head>
   <body>
-    <div class="wrap">
-      <header class="top">
+    <header class="nav" id="nav">
+      <div class="wrap">
         <a class="brand" href="./"><img src="kargan.svg" alt="" />Kargan</a>
-        <nav>
-          <a href="#how">How it works</a>
+        <nav aria-label="Main">
+          <a href="#proof">How it works</a>
+          <a href="#liftoff">Liftoff</a>
+          <a href="#plugins">Plugins</a>
           <a href="#install">Install</a>
-          <a href="https://github.com/Ayush0612005/kargan-releases/releases">Releases</a>
         </nav>
-      </header>
+        <a class="btn go sm dl" href="https://github.com/Ayush0612005/kargan-releases/releases/latest"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M3 5.5 10.5 4.5v7H3zm8.5-1.1L21 3v8.5h-9.5zM3 12.5h7.5v7L3 18.5zm8.5 0H21V21l-9.5-1.3z"/></svg>Download</a>
+      </div>
+    </header>
 
-      <section class="hero">
-        <h1>Your coding agents, with proof before anything lands</h1>
+    <div class="hero">
+      <div class="copy">
+        <a class="chip" href="https://github.com/Ayush0612005/kargan-releases/releases"
+          ><b>New</b>One agent can write and review, and private feedback</a
+        >
+        <h1>Coding agents you can trust <span>with your code</span></h1>
         <p class="lede">
           Kargan gives jobs to Claude Code, Codex or GitHub Copilot on your Windows PC. One agent
-          writes, another reviews, and you see the diff, the tests and a preview before you
-          approve.
+          writes, another reviews, and nothing lands until you approve the proof.
         </p>
         <div class="cta">
-          <a
-            class="btn"
-            id="dl"
-            href="https://github.com/Ayush0612005/kargan-releases/releases/latest"
-            ><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M6 11l6 6 6-6M5 21h14" /></svg
-            >Download for Windows</a
-          >
-          <span class="meta" id="ver">Windows 10 and 11, 64-bit</span>
+          <a class="btn go dl" href="https://github.com/Ayush0612005/kargan-releases/releases/latest"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M3 5.5 10.5 4.5v7H3zm8.5-1.1L21 3v8.5h-9.5zM3 12.5h7.5v7L3 18.5zm8.5 0H21V21l-9.5-1.3z"/></svg>Download for Windows</a>
+          <a class="btn ghost" href="#proof">See how it works</a>
         </div>
-      </section>
-
-      <div class="shot">
-        <img
-          src="kargan-build.png"
-          width="1802"
-          height="974"
-          alt="Kargan's Build page: a list of jobs that need a review, and a box to describe the next task"
-        />
+        <p class="meta" id="ver">For Windows 10 and 11</p>
+        <div class="works">
+          <span>Works with</span>
+          <span class="a"><svg class="l" viewBox="0 0 24 24" aria-hidden="true"><path clip-rule="evenodd" d="M20.998 10.949H24v3.102h-3v3.028h-1.487V20H18v-2.921h-1.487V20H15v-2.921H9V20H7.488v-2.921H6V20H4.487v-2.921H3V14.05H0V10.95h3V5h17.998v5.949zM6 10.949h1.488V8.102H6v2.847zm10.51 0H18V8.102h-1.49v2.847z" fill="#D97757" fill-rule="evenodd"></path></svg>Claude Code</span>
+          <span class="a"><img class="l" alt="" src="logos/codex.svg">Codex</span>
+          <span class="a"><svg class="l" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M23.922 16.997C23.061 18.492 18.063 22.020 12 22.020 5.937 22.020.939 18.492.078 16.997A.641.641 0 0 1 0 16.741v-2.869a.883.883 0 0 1 .053-.220c.372-.935 1.347-2.292 2.605-2.656.167-.429.414-1.055.644-1.517a10.098 10.098 0 0 1-.052-1.086c0-1.331.282-2.499 1.132-3.368.397-.406.890-.717 1.474-.952C7.255 2.937 9.248 1.980 11.978 1.980c2.731 0 4.767.957 6.166 2.093.584.235 1.077.546 1.474.952.850.869 1.132 2.037 1.132 3.368 0 .368-.014.733-.052 1.086.230.462.477 1.088.644 1.517 1.258.364 2.233 1.721 2.605 2.656a.841.841 0 0 1 .053.220v2.869a.641.641 0 0 1-.078.256Zm-11.750-5.992h-.344a4.359 4.359 0 0 1-.355.508c-.770.947-1.918 1.492-3.508 1.492-1.725 0-2.989-.359-3.782-1.259a2.137 2.137 0 0 1-.085-.104L4 11.746v6.585c1.435.779 4.514 2.179 8 2.179 3.486 0 6.565-1.400 8-2.179v-6.585l-.098-.104s-.033.045-.085.104c-.793.900-2.057 1.259-3.782 1.259-1.590 0-2.738-.545-3.508-1.492a4.359 4.359 0 0 1-.355-.508Zm2.328 3.250c.549 0 1 .451 1 1v2c0 .549-.451 1-1 1-.549 0-1-.451-1-1v-2c0-.549.451-1 1-1Zm-5 0c.549 0 1 .451 1 1v2c0 .549-.451 1-1 1-.549 0-1-.451-1-1v-2c0-.549.451-1 1-1Zm3.313-6.185c.136 1.057.403 1.913.878 2.497.442.544 1.134.938 2.344.938 1.573 0 2.292-.337 2.657-.751.384-.435.558-1.150.558-2.361 0-1.140-.243-1.847-.705-2.319-.477-.488-1.319-.862-2.824-1.025-1.487-.161-2.192.138-2.533.529-.269.307-.437.808-.438 1.578v.021c0 .265.021.562.063.893Zm-1.626 0c.042-.331.063-.628.063-.894v-.020c-.001-.770-.169-1.271-.438-1.578-.341-.391-1.046-.690-2.533-.529-1.505.163-2.347.537-2.824 1.025-.462.472-.705 1.179-.705 2.319 0 1.211.175 1.926.558 2.361.365.414 1.084.751 2.657.751 1.210 0 1.902-.394 2.344-.938.475-.584.742-1.440.878-2.497Z"/></svg>GitHub Copilot</span>
+        </div>
       </div>
-
-      <div class="grid" id="how">
-        <section>
-          <h2>Build</h2>
-          <p>
-            Describe a change. The agent plans it, writes it in a separate copy of your project
-            and runs the checks. Nothing reaches your code until you approve.
-          </p>
-        </section>
-        <section>
-          <h2>Liftoff</h2>
-          <p>
-            Turn one idea into a product, a short video, a hackathon entry or a cited research
-            report, step by step, with every result in one place.
-          </p>
-        </section>
-        <section>
-          <h2>Plugins</h2>
-          <p>
-            GitHub, Vercel, Netlify, Supabase, Neon, Notion, Render, Higgsfield and ElevenLabs.
-            Every change they would make is held for your OK, and nothing is published for you.
-          </p>
-        </section>
+      <div class="scene" aria-hidden="true">
+        <div class="sun"></div>
+        <div class="glint">
+          <i style="width: 300px"></i><i style="width: 220px"></i><i style="width: 150px"></i>
+        </div>
+        <div class="sea"><svg viewBox="0 0 2400 120" preserveAspectRatio="none"><path fill="#0a5a5a" fill-opacity="1" d="M0 40 C150 10 300 10 450 40 S750 70 900 40 1200 10 1350 40 1650 70 1800 40 2100 10 2250 40 2400 70 2400 40 V120 H0Z"/></svg> <svg viewBox="0 0 2400 120" preserveAspectRatio="none"><path fill="#0b6b66" fill-opacity="1" d="M0 40 C150 10 300 10 450 40 S750 70 900 40 1200 10 1350 40 1650 70 1800 40 2100 10 2250 40 2400 70 2400 40 V120 H0Z"/></svg> <svg viewBox="0 0 2400 120" preserveAspectRatio="none"><path fill="#04191d" fill-opacity="1" d="M0 40 C150 10 300 10 450 40 S750 70 900 40 1200 10 1350 40 1650 70 1800 40 2100 10 2250 40 2400 70 2400 40 V120 H0Z"/></svg></div>
       </div>
+    </div>
 
-      <div class="split">
+    <div class="wrap show">
+      <div class="tabs" role="tablist" aria-label="Kargan screens">
+        <button class="tab" role="tab" aria-selected="true" data-shot="0">Build</button>
+        <button class="tab" role="tab" aria-selected="false" data-shot="1">Proof</button>
+        <button class="tab" role="tab" aria-selected="false" data-shot="2">Liftoff</button>
+      </div>
+      <div class="window">
+        <div class="titlebar">
+          <img src="kargan.svg" alt="" />Kargan
+          <span class="ctl" aria-hidden="true"><i>&#8212;</i><i>&#9633;</i><i>&#10005;</i></span>
+        </div>
+        <div class="frames">
+          <img
+            class="on"
+            src="shots/build.png"
+            width="1802"
+            height="974"
+            alt="Kargan's Build page: jobs that need you on the left, and a box to describe the next task"
+          />
+          <img
+            src="shots/proof.png"
+            width="1802"
+            height="974"
+            loading="lazy"
+            alt="A finished Kargan job: Codex found one problem, Claude Code fixed it, 5 of 5 tests pass and the secret scan is clean"
+          />
+          <img
+            src="shots/liftoff.png"
+            width="1802"
+            height="974"
+            loading="lazy"
+            alt="Kargan Liftoff: a launch plan for a tea shop, with steps to approve"
+          />
+        </div>
+      </div>
+      <p class="caption" id="cap">
+        Describe a change. Kargan plans it with you, then hands it to an agent
+      </p>
+      <div class="trust">
+        <span>No account</span><span>No tracking</span><span>Runs on your PC</span
+        ><span>Updates checked with SHA-512</span>
+      </div>
+    </div>
+
+    <section class="band" id="proof">
+      <div class="wrap split">
         <div>
-          <h3>Made to be safe with your code</h3>
-          <ul class="plain">
-            <li><b>Folders you allow.</b> Agents work only in the folders you add</li>
-            <li><b>Risky commands blocked.</b> Downloads, admin rights and pushes are stopped</li>
-            <li><b>Secrets caught.</b> Every change is scanned for keys before you see it</li>
-            <li><b>One plan is enough.</b> With a single agent, a fresh session of it reviews</li>
-            <li><b>On your PC.</b> No account, no ads, no tracking</li>
+          <h2>
+            One writes, another reviews. <span>You decide with the proof in front of you.</span>
+          </h2>
+          <p class="t">
+            Every change is made in its own copy of your project. Before you see it, Kargan runs
+            your tests, has the other agent review it against what you asked for, and scans it for
+            keys.
+          </p>
+          <ul class="ticks">
+            <li>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m8 12.5 2.700 2.700L16 9.800"/></svg><span
+                ><b>Plan first.</b> Agree on the steps before any code is written</span
+              >
+            </li>
+            <li>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m8 12.5 2.700 2.700L16 9.800"/></svg><span><b>Real review.</b> Problems go back to the writer to fix</span>
+            </li>
+            <li>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m8 12.5 2.700 2.700L16 9.800"/></svg><span
+                ><b>Only one plan?</b> One agent does it all: a fresh session of it reviews</span
+              >
+            </li>
+            <li>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m8 12.5 2.700 2.700L16 9.800"/></svg><span
+                ><b>Limits handled.</b> When one agent runs out, the other can take over</span
+              >
+            </li>
           </ul>
         </div>
-        <div id="install">
-          <h3>Install</h3>
-          <ol class="steps">
-            <li><p>Download the installer and open it. Kargan installs for you alone, no admin needed</p></li>
-            <li>
-              <p>
-                Windows may show “Windows protected your PC”, because the installer is new and not
-                signed yet. Choose <kbd>More info</kbd>, then <kbd>Run anyway</kbd>
-              </p>
-            </li>
-            <li>
-              <p>
-                Have Claude Code, Codex or Copilot CLI on your PC with your own plan. Kargan shows
-                how to install a missing one
-              </p>
-            </li>
-            <li><p>Kargan updates itself. Your data stays when you update or uninstall</p></li>
-          </ol>
+        <div class="proof" aria-label="Proof from a real Kargan job">
+          <div class="head">
+            <svg class="ring" viewBox="0 0 56 56" aria-hidden="true">
+              <circle
+                cx="28"
+                cy="28"
+                r="24"
+                fill="none"
+                stroke="rgba(95,217,186,.18)"
+                stroke-width="5"
+              />
+              <circle
+                cx="28"
+                cy="28"
+                r="24"
+                fill="none"
+                stroke="#5fd9ba"
+                stroke-width="5"
+                stroke-linecap="round"
+                stroke-dasharray="151"
+                stroke-dashoffset="0"
+                transform="rotate(-90 28 28)"
+              />
+              <path
+                d="M19 28.500l6 6 12-13"
+                fill="none"
+                stroke="#5fd9ba"
+                stroke-width="4"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              />
+            </svg>
+            <div>
+              <b>Ready for you</b>
+              <small>Round each share to 2 decimal places</small>
+            </div>
+          </div>
+          <div class="row"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m8 12.5 2.700 2.700L16 9.800"/></svg><span>Tests</span><span class="v mono">5 of 5</span></div>
+          <div class="row">
+            <img class="l" alt="" src="logos/codex.svg"><span>Review by Codex</span><span class="v mono">1 fixed</span>
+          </div>
+          <div class="row">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m8 12.5 2.700 2.700L16 9.800"/></svg><span>Secret scan</span><span class="v mono">clean</span>
+          </div>
+          <div class="row">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 5 6v5c0 4.400 3 8.200 7 10 4-1.800 7-5.600 7-10V6z"/></svg><span>Safety rules</span><span class="v mono">3 stopped</span>
+          </div>
+          <div class="act"><span class="ok">Approve</span><span class="no">Send back</span></div>
+          <p class="who">From a real job: Claude Code wrote it, Codex reviewed it</p>
         </div>
       </div>
+    </section>
 
-      <footer>
+    <section class="band" id="liftoff">
+      <div class="wrap">
+        <h2>Liftoff. <span>Turn one idea into something you can launch, step by step.</span></h2>
+        <div class="paths">
+          <div class="path">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 8 12 3 3 8v8l9 5 9-5zM3 8l9 5 9-5M12 13v8"/></svg>
+            <h3>Product</h3>
+            <p>A working app with its logo, brand and launch posts, as drafts</p>
+          </div>
+          <div class="path">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="6" width="13" height="12" rx="2"/><path d="m16 10 5-3v10l-5-3"/></svg>
+            <h3>Video</h3>
+            <p>A short clip made on your PC, with voice and captions</p>
+          </div>
+          <div class="path">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 21V4m0 0h11l-2 4 2 4H5"/></svg>
+            <h3>Hackathon</h3>
+            <p>A build, a pitch deck and a submission, ready before the deadline</p>
+          </div>
+          <div class="path">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.500-3.500"/></svg>
+            <h3>Research</h3>
+            <p>A cited report from sources you can open and check</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="band" id="plugins">
+      <div class="wrap split">
+        <div>
+          <h2>
+            Plugins that ask first. <span>Every change they would make waits for your OK.</span>
+          </h2>
+          <p class="t">
+            Agents can read through the services you connect. Anything that would change them comes
+            back to you, and Kargan never publishes, posts or buys for you.
+          </p>
+        </div>
+        <div class="plugs">
+          <div class="plug"><svg class="l" viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M8 1.3a6.665 6.665 0 0 1 5.413 10.56 6.677 6.677 0 0 1-3.288 2.432c-.333.067-.458-.142-.458-.316 0-.226.008-.942.008-1.834 0-.625-.208-1.025-.45-1.233 1.483-.167 3.042-.734 3.042-3.292a2.58 2.58 0 0 0-.684-1.792c.067-.166.3-.85-.066-1.766 0 0-.559-.184-1.834.683a6.186 6.186 0 0 0-1.666-.225c-.567 0-1.134.075-1.667.225-1.275-.858-1.833-.683-1.833-.683-.367.916-.134 1.6-.067 1.766a2.594 2.594 0 0 0-.683 1.792c0 2.55 1.55 3.125 3.033 3.292-.192.166-.367.458-.425.891-.383.175-1.342.459-1.942-.55-.125-.2-.5-.691-1.025-.683-.558.008-.225.317.009.442.283.158.608.75.683.941.133.376.567 1.092 2.242.784 0 .558.008 1.083.008 1.242 0 .174-.125.374-.458.316a6.662 6.662 0 0 1-4.559-6.325A6.665 6.665 0 0 1 8 1.3Z"/></svg>GitHub</div>
+          <div class="plug"><svg class="l" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="m12 3.6 10 17.4H2z"/></svg>Vercel</div>
+          <div class="plug"><svg class="l" viewBox="0 0 24 24" aria-hidden="true"><path fill="#05BDBA" d="m9.793 12.405 10.299 3.13c.347.106.561.053.775-.161l2.943-2.916a.616.616 0 0 0 0-.91l-2.943-2.915c-.214-.214-.428-.268-.776-.161l-10.298 3.13c-.428.133-.428.668 0 .802m-1.846 1.391L7.92 19.36c0 .562.107.855.374 1.123l3.29 3.316c.268.268.589.268.83 0l2.835-2.835c.268-.267.268-.562 0-.83l-6.607-6.606c-.294-.295-.695-.134-.695.267m0-3.585c-.027.402.401.562.696.268l6.607-6.607c.267-.268.267-.589 0-.83L12.415.18c-.24-.24-.562-.24-.83 0l-3.29 3.317c-.267.267-.374.481-.374.83zm-4.092 5.03c-.268.268-.562.268-.83 0L.19 12.405c-.267-.24-.267-.562 0-.83L3.025 8.74c.268-.267.562-.267.83 0l2.835 2.835c.267.268.267.589 0 .83z"/></svg>Netlify</div>
+          <div class="plug"><img class="l" alt="" src="logos/supabase.svg" />Supabase</div>
+          <div class="plug"><svg class="l" viewBox="0 0 24 24" aria-hidden="true"><path fill="#00E599" d="M24 0V24l-9.365-8.045V24H0V0ZM2.942 21.087h8.751V9.563l9.365 8.204V2.919L2.942 2.914Z"/></svg>Neon</div>
+          <div class="plug"><img class="l" alt="" src="logos/notion.svg" />Notion</div>
+          <div class="plug"><img class="l" alt="" src="logos/render.svg" />Render</div>
+          <div class="plug"><img class="l" alt="" src="logos/higgsfield.png" />Higgsfield</div>
+          <div class="plug"><svg class="l" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M7.5 3h3.2v18H7.5zM13.3 3h3.2v18h-3.2z"/></svg>ElevenLabs</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="band" id="install">
+      <div class="wrap install">
+        <div>
+          <h2>Install in a minute. <span>No admin rights needed.</span></h2>
+          <ol class="steps">
+            <li>
+              <span
+                ><b>Download and open the installer.</b> Kargan installs for your Windows user
+                only</span
+              >
+            </li>
+            <li>
+              <span
+                ><b>If Windows warns you,</b> choose <kbd>More info</kbd>, then
+                <kbd>Run anyway</kbd>. The installer is new and not code-signed yet</span
+              >
+            </li>
+            <li>
+              <span
+                ><b>Have an agent ready:</b> Claude Code, Codex or Copilot CLI with your own plan.
+                Kargan shows how to install one</span
+              >
+            </li>
+            <li>
+              <span><b>Pick the folders</b> Kargan may work in, and give it your first job</span>
+            </li>
+          </ol>
+        </div>
+        <div class="faq">
+          <h3>Does Kargan see my code?</h3>
+          <p>
+            Your code stays on your PC. Kargan runs the agents you already use, with your own plans
+          </p>
+          <h3>Which agents can I use?</h3>
+          <p>
+            Claude Code, Codex and GitHub Copilot CLI, with your own Claude, ChatGPT or Copilot
+            plan. One is enough
+          </p>
+          <h3>Can it break my project?</h3>
+          <p>Each job works in its own copy. Your project changes only when you approve</p>
+          <h3>How do updates work?</h3>
+          <p>
+            Kargan checks for a new version, verifies it, and installs it when you click restart
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <div class="final">
+      <h2>Ready when your agents are.</h2>
+      <p>Kargan for Windows 10 and 11</p>
+      <a class="btn go dl" href="https://github.com/Ayush0612005/kargan-releases/releases/latest"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M3 5.5 10.5 4.5v7H3zm8.5-1.1L21 3v8.5h-9.5zM3 12.5h7.5v7L3 18.5zm8.5 0H21V21l-9.5-1.3z"/></svg>Download for Windows</a>
+      <div class="sun" aria-hidden="true"></div>
+    </div>
+
+    <footer>
+      <div class="wrap">
         <span>© 2026 Kargan</span>
         <nav>
           <a href="https://github.com/Ayush0612005/kargan-releases/blob/main/PRIVACY.md">Privacy</a>
           <a href="https://github.com/Ayush0612005/kargan-releases/blob/main/TERMS.md">Terms</a>
-          <a href="https://github.com/Ayush0612005/kargan-releases/releases">All releases</a>
+          <a href="https://github.com/Ayush0612005/kargan-releases/releases">Releases</a>
         </nav>
-      </footer>
-    </div>
+      </div>
+    </footer>
+
     <script>
-      // The newest installer, straight from the releases list; the link above works without it.
+      const caps = [
+        'Describe a change. Kargan plans it with you, then hands it to an agent',
+        'A real job: Codex found a rounding bug, Claude Code fixed it, and the tests prove it',
+        'Liftoff turns one idea into a launch plan you approve step by step',
+      ];
+      const tabs = [...document.querySelectorAll('.tab')];
+      const shots = [...document.querySelectorAll('.frames img')];
+      let auto = setInterval(() => show((cur() + 1) % shots.length), 6000);
+      function cur() {
+        return shots.findIndex((s) => s.classList.contains('on'));
+      }
+      function show(i) {
+        shots.forEach((s, j) => s.classList.toggle('on', i === j));
+        tabs.forEach((t, j) => t.setAttribute('aria-selected', String(i === j)));
+        document.getElementById('cap').textContent = caps[i];
+      }
+      tabs.forEach((t, i) =>
+        t.addEventListener('click', () => {
+          clearInterval(auto);
+          show(i);
+        }),
+      );
+      if (matchMedia('(prefers-reduced-motion: reduce)').matches) clearInterval(auto);
+      const nav = document.getElementById('nav');
+      addEventListener('scroll', () => nav.classList.toggle('scrolled', scrollY > 8), {
+        passive: true,
+      });
+      // The newest installer, straight from the releases list; the links work without it.
       fetch('https://api.github.com/repos/Ayush0612005/kargan-releases/releases/latest')
         .then((r) => (r.ok ? r.json() : Promise.reject()))
         .then((rel) => {
           const exe = rel.assets.find((a) => /\.exe$/.test(a.name));
           if (!exe) return;
-          document.getElementById('dl').href = exe.browser_download_url;
+          document.querySelectorAll('.dl').forEach((a) => (a.href = exe.browser_download_url));
           const mb = Math.round(exe.size / 1048576);
           document.getElementById('ver').textContent =
-            `Version ${rel.tag_name.replace(/^v/, '')}, ${mb} MB. Windows 10 and 11, 64-bit`;
+            `Version ${rel.tag_name.replace(/^v/, '')} · ${mb} MB · Windows 10 and 11`;
         })
         .catch(() => {});
     </script>
