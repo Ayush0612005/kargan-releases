@@ -234,6 +234,28 @@
         gap: 12px;
         flex-wrap: wrap;
       }
+      ol.steps .ss {
+        grid-column: 2;
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 12px;
+        margin-top: 4px;
+      }
+      .ss figure {
+        margin: 0;
+      }
+      .ss img {
+        width: 100%;
+        height: auto;
+        display: block;
+        border-radius: 8px;
+        border: 1px solid var(--line2);
+      }
+      .ss figcaption {
+        margin-top: 6px;
+        font-size: 13px;
+        color: var(--ink3);
+      }
       .verify {
         margin-top: 24px;
         padding: 16px 18px;
@@ -1109,6 +1131,28 @@
                 ><b>If Windows warns you,</b> choose <kbd>More info</kbd>, then
                 <kbd>Run anyway</kbd>. The installer is new and not code-signed yet</span
               >
+              <span class="ss">
+                <figure>
+                  <img
+                    src="shots/smartscreen-1.png"
+                    width="665"
+                    height="622"
+                    loading="lazy"
+                    alt="Windows SmartScreen: Windows protected your PC, with a More info link"
+                  />
+                  <figcaption>1. Choose More info</figcaption>
+                </figure>
+                <figure>
+                  <img
+                    src="shots/smartscreen-2.png"
+                    width="662"
+                    height="620"
+                    loading="lazy"
+                    alt="SmartScreen after More info: Kargan-Setup, Unknown publisher, Run anyway"
+                  />
+                  <figcaption>2. Then Run anyway</figcaption>
+                </figure>
+              </span>
             </li>
             <li>
               <span
