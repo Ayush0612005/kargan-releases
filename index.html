@@ -234,6 +234,13 @@
         gap: 12px;
         flex-wrap: wrap;
       }
+      #sha {
+        font-family: ui-monospace, Consolas, monospace;
+        font-size: 12px;
+        white-space: pre-line;
+        line-height: 1.6;
+        margin-top: 4px;
+      }
       .meta {
         margin-top: 16px;
         color: var(--ink3);
@@ -864,7 +871,7 @@
     <div class="hero">
       <div class="copy">
         <a class="chip" href="https://github.com/Ayush0612005/kargan-releases/releases"
-          ><b>New</b>Optional: Liftoff steps that pass every check approve themselves</a
+          ><b>New</b>Try it: open a finished app in one click</a
         >
         <h1>Coding agents you can trust <span>with your code</span></h1>
         <p class="lede">
@@ -875,7 +882,8 @@
           <a class="btn go dl" href="https://github.com/Ayush0612005/kargan-releases/releases/latest"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M3 5.5 10.5 4.5v7H3zm8.5-1.1L21 3v8.5h-9.5zM3 12.5h7.5v7L3 18.5zm8.5 0H21V21l-9.5-1.3z"/></svg>Download for Windows</a>
           <a class="btn ghost" href="#proof">See how it works</a>
         </div>
-        <p class="meta" id="ver">For Windows 10 and 11</p>
+        <p class="meta" id="ver">Free · Beta · For Windows 10 and 11 · Needs Git</p>
+        <p class="meta mono" id="sha" hidden></p>
         <div class="works">
           <span>Works with</span>
           <span class="a"><svg class="l" viewBox="0 0 24 24" aria-hidden="true"><path clip-rule="evenodd" d="M20.998 10.949H24v3.102h-3v3.028h-1.487V20H18v-2.921h-1.487V20H15v-2.921H9V20H7.488v-2.921H6V20H4.487v-2.921H3V14.05H0V10.95h3V5h17.998v5.949zM6 10.949h1.488V8.102H6v2.847zm10.51 0H18V8.102h-1.49v2.847z" fill="#D97757" fill-rule="evenodd"></path></svg>Claude Code</span>
@@ -1093,6 +1101,12 @@
             </li>
             <li>
               <span
+                ><b>Have Git installed</b> from <a href="https://git-scm.com/download/win">git-scm.com</a>.
+                Kargan keeps every change in Git and stops without it</span
+              >
+            </li>
+            <li>
+              <span
                 ><b>Have an agent ready:</b> Claude Code, Codex or Copilot CLI with your own plan.
                 Kargan shows how to install one</span
               >
@@ -1103,6 +1117,11 @@
           </ol>
         </div>
         <div class="faq">
+          <h3>Is it free?</h3>
+          <p>
+            Kargan is free. The agents' work counts against your own Claude, ChatGPT or Copilot
+            plan, the same as when you use them yourself
+          </p>
           <h3>Does Kargan see my code?</h3>
           <p>
             Your code stays on your PC. Kargan runs the agents you already use, with your own plans
@@ -1114,12 +1133,27 @@
           </p>
           <h3>Can it break my project?</h3>
           <p>
-            Each job works in its own copy. Your project changes only when you approve, or when you
-            let Liftoff steps that pass every check approve themselves
+            Changes wait in their own copy for your approval. The agents still run on your PC with
+            your permissions, so Kargan limits the commands they may run and the folders they may
+            use
           </p>
           <h3>How do updates work?</h3>
           <p>
-            Kargan checks for a new version, verifies it, and installs it when you click restart
+            Kargan checks for a new version, verifies its signature and checksum, and installs it
+            when you click restart
+          </p>
+          <h3>Known limits (beta)</h3>
+          <p>
+            Windows only. The installer is not code-signed yet. Agents need their own CLI and plan.
+            Web projects get a screenshot and Try it; other projects get tests and review only
+          </p>
+          <h3>Something went wrong?</h3>
+          <p>
+            Windows blocked the installer: choose <kbd>More info</kbd>, then <kbd>Run anyway</kbd>.
+            A job stops with a git error: install Git, then reply "try again". An agent says sign
+            in: sign in to it in a terminal, then Check again on Agents. Still stuck: Settings,
+            Diagnostics, Export, and send the file from Feedback or
+            <a href="https://github.com/Ayush0612005/kargan-releases/issues">open an issue</a>
           </p>
         </div>
       </div>
@@ -1179,8 +1213,19 @@
           if (!exe) return;
           document.querySelectorAll('.dl').forEach((a) => (a.href = exe.browser_download_url));
           const mb = Math.round(exe.size / 1048576);
+          const day = new Date(rel.published_at).toLocaleDateString(undefined, {
+            day: 'numeric',
+            month: 'short',
+            year: 'numeric',
+          });
           document.getElementById('ver').textContent =
-            `Version ${rel.tag_name.replace(/^v/, '')} · ${mb} MB · Windows 10 and 11`;
+            `Free · Beta · Version ${rel.tag_name.replace(/^v/, '')} · ${day} · ${mb} MB · Needs Git`;
+          // The checksum, to compare with Get-FileHash in PowerShell.
+          if (/^sha256:/.test(exe.digest ?? '')) {
+            const sha = document.getElementById('sha');
+            sha.textContent = `SHA-256 ${exe.digest.slice(7)}\nCheck it in PowerShell: Get-FileHash .\\${exe.name}`;
+            sha.hidden = false;
+          }
         })
         .catch(() => {});
     </script>
