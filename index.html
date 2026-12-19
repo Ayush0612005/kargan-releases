@@ -459,7 +459,7 @@
         position: relative;
         aspect-ratio: 1802 / 974;
       }
-      .frames img {
+      .frames > * {
         position: absolute;
         inset: 0;
         width: 100%;
@@ -467,10 +467,17 @@
         object-fit: cover;
         object-position: top left;
         opacity: 0;
+        pointer-events: none;
         transition: opacity 0.35s var(--ease);
       }
-      .frames img.on {
+      .frames > .on {
         opacity: 1;
+        pointer-events: auto;
+      }
+      .frames video {
+        object-fit: contain;
+        object-position: center;
+        background: #04191d;
       }
       .caption {
         text-align: center;
@@ -922,12 +929,12 @@
         </p>
         <div class="cta">
           <a class="btn go dl" href="https://github.com/Ayush0612005/kargan-releases/releases/latest"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M3 5.5 10.5 4.5v7H3zm8.5-1.1L21 3v8.5h-9.5zM3 12.5h7.5v7L3 18.5zm8.5 0H21V21l-9.5-1.3z"/></svg>Download for Windows</a>
-          <a class="btn ghost" href="#proof">See how it works</a>
+          <a class="btn ghost" href="#demo">Watch the 1-minute demo</a>
         </div>
         <p class="meta" id="ver">Free for Windows 10 and 11</p>
         <p class="meta warn">
-          Windows says &ldquo;protected your PC&rdquo;? That&rsquo;s normal for a new app that isn&rsquo;t
-          code-signed yet. <a href="#install">Here&rsquo;s how to open it</a>
+          Windows says &ldquo;protected your PC&rdquo;? That&rsquo;s normal for a new app that
+          isn&rsquo;t code-signed yet. <a href="#install">Here&rsquo;s how to open it</a>
         </p>
         <div class="works">
           <span>Works with</span>
@@ -945,11 +952,12 @@
       </div>
     </div>
 
-    <div class="wrap show">
+    <div class="wrap show" id="demo">
       <div class="tabs" role="tablist" aria-label="Kargan screens">
-        <button class="tab" role="tab" aria-selected="true" data-shot="0">Build</button>
-        <button class="tab" role="tab" aria-selected="false" data-shot="1">Proof</button>
-        <button class="tab" role="tab" aria-selected="false" data-shot="2">Liftoff</button>
+        <button class="tab" role="tab" aria-selected="true" data-shot="0">Demo</button>
+        <button class="tab" role="tab" aria-selected="false" data-shot="1">Build</button>
+        <button class="tab" role="tab" aria-selected="false" data-shot="2">Proof</button>
+        <button class="tab" role="tab" aria-selected="false" data-shot="3">Liftoff</button>
       </div>
       <div class="window">
         <div class="titlebar">
@@ -957,8 +965,16 @@
           <span class="ctl" aria-hidden="true"><i>&#8212;</i><i>&#9633;</i><i>&#10005;</i></span>
         </div>
         <div class="frames">
-          <img
+          <video
             class="on"
+            src="demo.mp4"
+            poster="shots/demo-poster.jpg"
+            controls
+            playsinline
+            preload="none"
+            aria-label="One-minute demo of Kargan: an agent writes a job, another reviews it, and you approve the proof"
+          ></video>
+          <img
             src="shots/build.png"
             width="1802"
             height="974"
@@ -981,7 +997,7 @@
         </div>
       </div>
       <p class="caption" id="cap">
-        Describe a change. Kargan plans it with you, then hands it to an agent
+        One minute: an agent writes the job, another reviews it, and you approve the proof
       </p>
       <div class="trust">
         <span>No account</span><span>No tracking</span><span>Runs on your PC</span
@@ -1190,6 +1206,14 @@
           </div>
         </div>
         <div class="faq">
+          <h3>Why should I trust a new app from a solo developer?</h3>
+          <p>
+            A fair question. Kargan needs no account, sends no tracking, and your code stays on your
+            PC. You can check that your installer matches the release with
+            <kbd>Get-FileHash</kbd> (see Check your download), and updates inside the app are
+            verified with a signature before they install. It isn't open source and the installer
+            isn't code-signed yet, so if that matters to you, waiting is a reasonable choice
+          </p>
           <h3>Is it free?</h3>
           <p>
             Kargan is free. The agents' work counts against your own Claude, ChatGPT or Copilot
@@ -1252,28 +1276,22 @@
 
     <script>
       const caps = [
+        'One minute: an agent writes the job, another reviews it, and you approve the proof',
         'Describe a change. Kargan plans it with you, then hands it to an agent',
         'A real job: Codex found a rounding bug, Claude Code fixed it, and the tests prove it',
         'Liftoff turns one idea into a launch plan you approve step by step',
       ];
       const tabs = [...document.querySelectorAll('.tab')];
-      const shots = [...document.querySelectorAll('.frames img')];
-      let auto = setInterval(() => show((cur() + 1) % shots.length), 6000);
-      function cur() {
-        return shots.findIndex((s) => s.classList.contains('on'));
-      }
+      const shots = [...document.querySelectorAll('.frames > *')];
       function show(i) {
-        shots.forEach((s, j) => s.classList.toggle('on', i === j));
+        shots.forEach((s, j) => {
+          s.classList.toggle('on', i === j);
+          if (i !== j && s.tagName === 'VIDEO') s.pause();
+        });
         tabs.forEach((t, j) => t.setAttribute('aria-selected', String(i === j)));
         document.getElementById('cap').textContent = caps[i];
       }
-      tabs.forEach((t, i) =>
-        t.addEventListener('click', () => {
-          clearInterval(auto);
-          show(i);
-        }),
-      );
-      if (matchMedia('(prefers-reduced-motion: reduce)').matches) clearInterval(auto);
+      tabs.forEach((t, i) => t.addEventListener('click', () => show(i)));
       const nav = document.getElementById('nav');
       addEventListener('scroll', () => nav.classList.toggle('scrolled', scrollY > 8), {
         passive: true,
